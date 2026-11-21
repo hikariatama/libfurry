@@ -1,0 +1,7 @@
+{
+  "name": "libfurry",
+  "short_name": "libfurry",
+  "start_url": "/",
+  "theme_color": "#0b0b0b",
+  "icons": [{ "src": "/media/favicon.png", "sizes": "128x128", "type": "image/png" }]
+}

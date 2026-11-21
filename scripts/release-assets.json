@@ -1,18 +1,18 @@
 [
   {
-    "name": "libfurry-macos-arm64.dmg",
-    "platform": "macOS \u00b7 Apple Silicon"
+    "name": "libfurry-{version}-macos-arm64.dmg",
+    "platform": "macOS · Apple Silicon"
   },
   {
-    "name": "libfurry-macos-arm64.zip",
-    "platform": "macOS \u00b7 Apple Silicon"
+    "name": "libfurry-{version}-macos-arm64.zip",
+    "platform": "macOS · Apple Silicon"
   },
   {
-    "name": "libfurry-macos-x64.dmg",
-    "platform": "macOS \u00b7 Intel"
+    "name": "libfurry-{version}-macos-x86_64.dmg",
+    "platform": "macOS · Intel"
   },
   {
-    "name": "libfurry-macos-x64.zip",
-    "platform": "macOS \u00b7 Intel"
+    "name": "libfurry-{version}-macos-x86_64.zip",
+    "platform": "macOS · Intel"
   }
 ]

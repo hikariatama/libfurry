@@ -20,7 +20,7 @@
   </tbody>
 </table>
 
-CI updates unpublished drafts from the latest main commit. Published versions and their tags are immutable; further releases require a new version. Before publication, maintainers can download drafts from [Releases](https://github.com/hikariatama/libfurry/releases). Checksums: `SHA256SUMS.txt`.
+Every push to `main` builds the DMGs and updates the draft release of `VERSION`; published versions and their tags are immutable, so further releases require a new version. Before publication, maintainers can download drafts from [Releases](https://github.com/hikariatama/libfurry/releases). Release assets are named `libfurry-<version>-macos-<arch>.dmg`; checksums are in `SHA256SUMS`.
 
 
 ## Development
