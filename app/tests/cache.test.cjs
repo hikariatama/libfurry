@@ -210,7 +210,7 @@ test('an existing upvote is accepted only after confirming it remains on the pos
     return new Response(JSON.stringify(routes.length === 1 ? { our_score: 0 } : { post: { vote: 1 } }));
   };
   await client.upvote(42);
-  assert.deepEqual(routes, ['/posts/42/votes.json?score=1&no_unvote=true', '/posts/42.json']);
+  assert.deepEqual(routes, ['/posts/42/votes.json?score=1&no_unvote=true', '/posts/42.json?v1=true']);
 
   client.request = async route => new Response(JSON.stringify(route.includes('/votes.json') ? { our_score: 0 } : { post: { vote: 0 } }));
   await assert.rejects(client.upvote(42), /did not confirm the upvote/);

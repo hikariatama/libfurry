@@ -19,6 +19,54 @@ function recoverableSearchError(error) {
     error?.message === 'e621 did not respond';
 }
 
+function objectOrEmpty(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}
+
+// e621 serves /posts/:id.json in two shapes: the legacy { post } wrapper
+// (requested with v1=true, which keeps categorized tags) and the current flat
+// shape with files/stats. Both are mapped to the legacy post fields.
+function normalizeDetail(body) {
+  if (body?.post && typeof body.post === 'object') return body.post;
+  if (!body || typeof body !== 'object' || !body.files || typeof body.files !== 'object') {
+    throw new Error('Invalid e621 response');
+  }
+  const files = objectOrEmpty(body.files);
+  const meta = objectOrEmpty(files.meta);
+  const original = objectOrEmpty(files.original);
+  const sample = objectOrEmpty(files.sample);
+  const preview = objectOrEmpty(files.preview);
+  const stats = objectOrEmpty(body.stats);
+  return {
+    id: body.id,
+    created_at: body.created_at,
+    updated_at: body.updated_at,
+    file: {
+      url: original.url ?? null, ext: meta.ext ?? null, size: meta.size, md5: meta.md5 ?? null,
+      width: original.width, height: original.height,
+    },
+    sample: { url: sample.jpg ?? sample.webp ?? null, has: meta.has_sample, width: sample.width, height: sample.height },
+    preview: { url: preview.jpg ?? preview.webp ?? null, width: preview.width, height: preview.height },
+    score: stats.score,
+    fav_count: stats.fav_count,
+    comment_count: stats.comment_count,
+    is_favorited: stats.is_favorited,
+    vote: stats.vote,
+    tags: Array.isArray(body.tags) ? { general: body.tags } : objectOrEmpty(body.tags),
+    locked_tags: body.locked_tags,
+    pools: body.pools,
+    sources: body.sources,
+    rating: body.rating,
+    flags: body.flags,
+    relationships: body.relationships,
+    uploader_id: body.uploader_id,
+    uploader_name: body.uploader_name,
+    approver_id: body.approver_id,
+    description: body.description,
+    duration: meta.duration ?? null,
+  };
+}
+
 class E621Client {
   constructor({ maxPendingRequests = MAX_PENDING_REQUESTS } = {}) {
     this.credentials = null;
@@ -253,8 +301,8 @@ class E621Client {
   }
 
   async detail(id, signal, auth = this.credentials) {
-    const response = await this.request(`/posts/${Number(id)}.json`, { signal, auth });
-    return (await readJSON(response)).post;
+    const response = await this.request(`/posts/${Number(id)}.json?v1=true`, { signal, auth });
+    return normalizeDetail(await readJSON(response));
   }
 
   async validate(credentials) {
@@ -297,4 +345,4 @@ class E621Client {
   }
 }
 
-module.exports = { E621Client, allowedMediaURL, USER_AGENT, MAX_PENDING_REQUESTS };
+module.exports = { E621Client, normalizeDetail, allowedMediaURL, USER_AGENT, MAX_PENDING_REQUESTS };

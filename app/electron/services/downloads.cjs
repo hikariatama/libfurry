@@ -187,7 +187,7 @@ class Downloads {
       throw new Error(`Existing file #${job.postId} is ${invalidExisting.damaged ? 'damaged' : 'incomplete'}: ${invalidExisting.name}`);
     }
     if (!job.result.length) {
-      const artist = detail.tags?.artist?.find(name => name !== 'unknown_artist') || detail.uploader;
+      const artist = detail.tags?.artist?.find(name => name !== 'unknown_artist') || detail.uploader_name || detail.uploader;
       const species = detail.tags?.species?.[0];
       const extension = safeName(detail.file.ext || new URL(fileURL).pathname.split('.').pop()).toLowerCase();
       const filename = `${safeName(artist)}_${safeName(species)}_e621_${job.postId}.${extension}`;
