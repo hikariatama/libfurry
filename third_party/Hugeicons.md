@@ -2,7 +2,7 @@ Hugeicons Core Free Icons 4.3.5
 
 Source: https://github.com/hugeicons/hugeicons
 Package: @hugeicons/core-free-icons
-The selected icons in app/public/icons (and their copies in landing/media/icons) are derived from the free Stroke Rounded set.
+The selected icons in desktop/app/resources/icons (and their copies in landing/media/icons and android/) are derived from the free Stroke Rounded set.
 
 MIT License
 

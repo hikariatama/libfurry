@@ -8,12 +8,10 @@
 
 # Dependencies, generated output and coverage
 node_modules/
-/app/dist/
-/app/release/
 build/
 .build/
+out/
 coverage/
-*.tsbuildinfo
 *.log
 
 # Local configuration, credentials and signing material
@@ -62,5 +60,12 @@ playwright-report/
 __pycache__/
 *.py[cod]
 
-# Local file-catalog metadata
-.room237-*
+# Android Gradle build & signing artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

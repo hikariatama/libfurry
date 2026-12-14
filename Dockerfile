@@ -1,13 +1,20 @@
-FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS test
-WORKDIR /app
-ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
-COPY app/package.json app/package-lock.json ./
-RUN npm ci
-COPY app/ ./
-RUN --network=none npm run lint && npm run typecheck
-RUN --network=none mkdir /report && node --test \
-    --test-reporter=spec --test-reporter-destination=stdout \
-    --test-reporter=junit --test-reporter-destination=/report/junit.xml tests/*.test.cjs
+# Qt6 core unit suite; production image serves landing/ through Nginx.
+FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS test
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential cmake ninja-build qt6-base-dev zlib1g-dev && rm -rf /var/lib/apt/lists/*
+ENV LANG=C.UTF-8 \
+    CMAKE_BUILD_PARALLEL_LEVEL=2
+WORKDIR /src
+COPY VERSION /src/VERSION
+COPY desktop/core /src/desktop/core
+RUN cmake -S desktop/core -B /build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DLIBFURRY_CORE_TESTS=ON \
+        -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG --param ggc-min-expand=20 --param ggc-min-heapsize=65536" \
+        -DCMAKE_EXE_LINKER_FLAGS="-Wl,--no-keep-memory -Wl,--reduce-memory-overheads" \
+    && nice -n 19 cmake --build /build --parallel 2 -- -l 2
+RUN --network=none mkdir /report && \
+    /build/libfurry_core_tests -o /report/junit.xml,junitxml -o -,txt
 
 FROM scratch AS test-report
 COPY --from=test /report /

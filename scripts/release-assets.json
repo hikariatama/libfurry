@@ -8,11 +8,63 @@
     "platform": "macOS · Apple Silicon"
   },
   {
+    "name": "libfurry-{version}-macos-arm64.update.tar.gz",
+    "platform": "macOS · Apple Silicon (updater payload)"
+  },
+  {
     "name": "libfurry-{version}-macos-x86_64.dmg",
     "platform": "macOS · Intel"
   },
   {
     "name": "libfurry-{version}-macos-x86_64.zip",
     "platform": "macOS · Intel"
+  },
+  {
+    "name": "libfurry-{version}-macos-x86_64.update.tar.gz",
+    "platform": "macOS · Intel (updater payload)"
+  },
+  {
+    "name": "libfurry-{version}-linux-x86_64.AppImage",
+    "platform": "Linux · x86_64 AppImage"
+  },
+  {
+    "name": "libfurry_{version}_amd64.deb",
+    "platform": "Linux · Debian/Ubuntu amd64"
+  },
+  {
+    "name": "libfurry-{version}-linux-x86_64.tar.gz",
+    "platform": "Linux · x86_64 tarball"
+  },
+  {
+    "name": "libfurry-{version}-linux-x86_64.update.tar.gz",
+    "platform": "Linux · x86_64 (updater payload)"
+  },
+  {
+    "name": "libfurry-{version}-windows-x86_64-setup.exe",
+    "platform": "Windows · x86_64 installer"
+  },
+  {
+    "name": "libfurry-{version}-windows-x86_64-portable.zip",
+    "platform": "Windows · x86_64 portable"
+  },
+  {
+    "name": "libfurry-{version}-windows-x86_64.update.tar.gz",
+    "platform": "Windows · x86_64 (updater payload)"
+  },
+  {
+    "name": "libfurry-{version}-android.apk",
+    "platform": "Android · APK (8.0+)"
+  },
+  {
+    "name": "qt-update.json",
+    "platform": "Signed auto-update manifest"
+  },
+  {
+    "name": "qt-update.json.minisig",
+    "platform": "Ed25519 minisign signature"
+  },
+  {
+    "name": "trust-public-key.txt",
+    "platform": "Updater public key"
   }
 ]

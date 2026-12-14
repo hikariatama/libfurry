@@ -1,0 +1,171 @@
+{
+  "comment": "Pinned build inputs (Qt 6.11.3, FFmpeg 7.1.5, dav1d 1.5.5, llvm-mingw, appimagetool). fetch_deps.py verifies size and SHA-256 before unpacking.",
+  "versions": {
+    "qt": "6.11.3",
+    "ffmpeg": "7.1.5",
+    "dav1d": "1.5.5",
+    "llvm-mingw": "20260616",
+    "appimagetool": "1.9.1",
+    "appimage-runtime": "20251108",
+    "ubuntu-image": "ubuntu:22.04@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11"
+  },
+  "artifacts": [
+    {
+      "name": "qt-macos-qtbase",
+      "group": "qt-macos",
+      "url": "https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.clang_64/6.11.3-0-202610220312qtbase-MacOS-MacOS_15-Clang-MacOS-MacOS_15-X86_64-ARM64.7z",
+      "size": 31040190,
+      "sha256": "fb9e4a68f2d217dcea330208a79b087b3f729cc7118ff2ca40be193cf80c7606",
+      "install": "tree",
+      "into": "qt-macos"
+    },
+    {
+      "name": "qt-macos-qtmultimedia",
+      "group": "qt-macos",
+      "url": "https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.addons.qtmultimedia.clang_64/6.11.3-0-202610220312qtmultimedia-MacOS-MacOS_15-Clang-MacOS-MacOS_15-X86_64-ARM64.7z",
+      "size": 54518974,
+      "sha256": "b8827ffa4ceaf86352e672ea3ae7d5e78f787f4da5ab68f33488611d7b7033d1",
+      "install": "tree",
+      "into": "qt-macos"
+    },
+    {
+      "name": "qt-macos-qtimageformats",
+      "group": "qt-macos",
+      "url": "https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.addons.qtimageformats.clang_64/6.11.3-0-202610220312qtimageformats-MacOS-MacOS_15-Clang-MacOS-MacOS_15-X86_64-ARM64.7z",
+      "size": 766302,
+      "sha256": "bb0d218d2661d8c56b83ff025740b42792735771ef804c4e8490ddb6d60a9420",
+      "install": "tree",
+      "into": "qt-macos"
+    },
+    {
+      "name": "qt-linux-qtbase",
+      "group": "qt-linux",
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.linux_gcc_64/6.11.3-0-202610220312qtbase-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "size": 22883961,
+      "sha256": "ce282da4d8a83dc216ed96b715202872d655177189c16205dc5fab09b41a9f09",
+      "install": "tree",
+      "into": "qt-linux"
+    },
+    {
+      "name": "qt-linux-qtdeclarative",
+      "group": "qt-linux",
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.linux_gcc_64/6.11.3-0-202610220312qtdeclarative-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "size": 129700930,
+      "sha256": "424a4012edd475e21c108df6e297ab034cb786ec91f5fe451d20e3a5540e486d",
+      "install": "tree",
+      "into": "qt-linux"
+    },
+    {
+      "name": "qt-linux-icu",
+      "group": "qt-linux",
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.linux_gcc_64/6.11.3-0-202610220312icu-linux-Rhel8.6-x86_64.7z",
+      "size": 9660662,
+      "sha256": "16f1e8f409bd9f0b248e36d10deab498d0c1b33d25e0a515a076b1f6b5a1ab28",
+      "install": "tree",
+      "into": "qt-linux/lib"
+    },
+    {
+      "name": "qt-linux-qtmultimedia",
+      "group": "qt-linux",
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.addons.qtmultimedia.linux_gcc_64/6.11.3-0-202610220312qtmultimedia-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "size": 37399646,
+      "sha256": "e2186e997704b4e5e6b7a8250818a198deb45c030a385a28fd64d43de682e5c4",
+      "install": "tree",
+      "into": "qt-linux"
+    },
+    {
+      "name": "qt-linux-qtimageformats",
+      "group": "qt-linux",
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.addons.qtimageformats.linux_gcc_64/6.11.3-0-202610220312qtimageformats-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "size": 427746,
+      "sha256": "05d9f331274a6b4247020f592306975b745a9ef2799b4a01dd7a4b881555d197",
+      "install": "tree",
+      "into": "qt-linux"
+    },
+    {
+      "name": "ffmpeg-source",
+      "group": "ffmpeg-sources",
+      "url": "https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz",
+      "size": 11050340,
+      "sha256": "de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f",
+      "install": "tree",
+      "strip": 1,
+      "into": "ffmpeg-sources/ffmpeg"
+    },
+    {
+      "name": "dav1d-source",
+      "group": "ffmpeg-sources",
+      "url": "https://downloads.videolan.org/pub/videolan/dav1d/1.5.5/dav1d-1.5.5.tar.xz",
+      "size": 1051484,
+      "sha256": "ca96b1d0ba3f01f55de7231d775892b64994ba061aaeeaaa4f662a390b3abf9e",
+      "install": "tree",
+      "strip": 1,
+      "into": "ffmpeg-sources/dav1d"
+    },
+    {
+      "name": "appimagetool-x86_64",
+      "group": "linux-deps",
+      "url": "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage",
+      "size": 15092216,
+      "sha256": "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0",
+      "install": "file",
+      "into": "linux-deps/appimagetool"
+    },
+    {
+      "name": "appimage-runtime-x86_64",
+      "group": "linux-deps",
+      "url": "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64",
+      "size": 944632,
+      "sha256": "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d",
+      "install": "file",
+      "into": "linux-deps/runtime-x86_64"
+    },
+    {
+      "name": "qt-windows-qtbase",
+      "group": "qt-windows",
+      "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6113/qt6_6113_llvm_mingw/qt.qt6.6113.win64_llvm_mingw/6.11.3-0-202610220312qtbase-Windows-Windows_11_24H2-Clang-Windows-Windows_11_24H2-X86_64.7z",
+      "size": 19979095,
+      "sha256": "f6b4e75f397623ef4e8dfd99693da683d714d6794c8217836c95dff34da30200",
+      "install": "tree",
+      "into": "qt-windows"
+    },
+    {
+      "name": "qt-windows-qtmultimedia",
+      "group": "qt-windows",
+      "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6113/qt6_6113_llvm_mingw/qt.qt6.6113.addons.qtmultimedia.win64_llvm_mingw/6.11.3-0-202610220312qtmultimedia-Windows-Windows_11_24H2-Clang-Windows-Windows_11_24H2-X86_64.7z",
+      "size": 21760513,
+      "sha256": "0da0a97dccfd23cfab734e7b7762678f79c87e503bce93c7af56685d0c836663",
+      "install": "tree",
+      "into": "qt-windows"
+    },
+    {
+      "name": "qt-windows-qtimageformats",
+      "group": "qt-windows",
+      "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6113/qt6_6113_llvm_mingw/qt.qt6.6113.addons.qtimageformats.win64_llvm_mingw/6.11.3-0-202610220312qtimageformats-Windows-Windows_11_24H2-Clang-Windows-Windows_11_24H2-X86_64.7z",
+      "size": 466230,
+      "sha256": "fcd2dbcc784870ea967e7680ecb959b9b74e3b6c889aaf7c75df38d9be705daf",
+      "install": "tree",
+      "into": "qt-windows"
+    },
+    {
+      "name": "llvm-mingw-linux-x86_64",
+      "group": "windows-deps",
+      "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20260616/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64.tar.xz",
+      "size": 82188288,
+      "sha256": "534b92e067b22a6b4441f48ae9240a3341b17825d04d577eab0cf85c44b4deda",
+      "install": "tree",
+      "into": "llvm-mingw",
+      "strip": 1
+    },
+    {
+      "name": "zlib-source",
+      "group": "windows-deps",
+      "url": "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz",
+      "size": 1512791,
+      "sha256": "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23",
+      "install": "tree",
+      "into": "zlib",
+      "strip": 1
+    }
+  ]
+}

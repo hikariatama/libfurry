@@ -1,0 +1,36 @@
+<RCC>
+  <qresource prefix="/">
+    <file>bg.png</file>
+    <file>libfurry-logo.png</file>
+    <file>icons/back.png</file>
+    <file>icons/blacklist.png</file>
+    <file>icons/browser.png</file>
+    <file>icons/check.png</file>
+    <file>icons/chevronDown.png</file>
+    <file>icons/close.png</file>
+    <file>icons/download.png</file>
+    <file>icons/eye.png</file>
+    <file>icons/eyeOff.png</file>
+    <file>icons/favorite.png</file>
+    <file>icons/filter.png</file>
+    <file>icons/folder.png</file>
+    <file>icons/gridOriginal.png</file>
+    <file>icons/gridSquare.png</file>
+    <file>icons/history.png</file>
+    <file>icons/info.png</file>
+    <file>icons/keyboard.png</file>
+    <file>icons/link.png</file>
+    <file>icons/minus.png</file>
+    <file>icons/more.png</file>
+    <file>icons/next.png</file>
+    <file>icons/pause.png</file>
+    <file>icons/play.png</file>
+    <file>icons/plus.png</file>
+    <file>icons/refresh.png</file>
+    <file>icons/search.png</file>
+    <file>icons/settings.png</file>
+    <file>icons/tag.png</file>
+    <file>icons/upvote.png</file>
+    <file>icons/user.png</file>
+  </qresource>
+</RCC>

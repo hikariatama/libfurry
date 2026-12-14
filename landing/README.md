@@ -3,7 +3,7 @@
 A static project page using HTML, CSS and JavaScript, with English copy and no
 build step or dependencies. It fits on one screen: a header with download and
 GitHub links, a noninteractive application window with a Masonry grid, and a footer.
-The window follows `app/src/styles.css`; grid spacing and radii follow `app/src/gridLayout.ts`.
+The window follows `desktop/app/src/theme.cpp`; grid spacing and radii follow `desktop/core/src/search_logic.cpp`.
 
 **Download for macOS** opens the [latest release](https://github.com/hikariatama/libfurry/releases/latest),
 which contains DMG and ZIP packages for Apple Silicon and Intel.
@@ -29,8 +29,8 @@ Open `http://127.0.0.1:4321/`.
 
 ## Sources
 
-The logo and `media/icons/` were copied from `app/public/`.
-`media/icon.png` is a reduced copy of `app/assets/AppIcon.png`;
+The logo and `media/icons/` were copied from `desktop/app/resources/`.
+`media/icon.png` is a reduced copy of `desktop/app/resources/AppIcon.png`;
 `media/avx.svg` is the avx.so logo. Hugeicons are used under MIT;
 see `third_party/` for attribution.
 

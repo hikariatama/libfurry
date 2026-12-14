@@ -8,4 +8,4 @@ Nginx itself uses the [BSD 2-Clause license](https://nginx.org/LICENSE), copyrig
 Igor Sysoev and Nginx, Inc. The official image also contains Alpine packages with
 their own licenses and notices. Preserve the upstream image's license materials
 when building or redistributing the landing container. No Nginx source or binary
-is copied into the Electron application.
+is copied into the desktop application.

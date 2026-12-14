@@ -143,8 +143,7 @@ class DraftTests(unittest.TestCase):
         self.assertTrue(created['draft'])
         self.assertEqual(created['name'], 'libfurry v0.0.2')
         self.assertEqual(created['target_commitish'], SHA)
-        self.assertTrue(notes.startswith('libfurry v0.0.2, built from aaaaaaa on main.'))
-        self.assertIn('libfurry-0.0.2-macos-x86_64.dmg — Intel', notes)
+        self.assertTrue(notes.startswith('See the assets to download this version and install.'))
         self.assertIn('sudo xattr -cr /Applications/libfurry.app', notes)
         self.assertNotIn('{', notes)
 
@@ -205,8 +204,21 @@ class ArtifactTests(unittest.TestCase):
     def test_asset_names_follow_the_standard(self):
         names = release.expected_assets('1.2.3')
         self.assertIn('libfurry-1.2.3-macos-arm64.dmg', names)
+        self.assertIn('libfurry-1.2.3-macos-arm64.update.tar.gz', names)
         self.assertIn('libfurry-1.2.3-macos-x86_64.dmg', names)
-        self.assertTrue(all(n.startswith('libfurry-1.2.3-macos-') for n in names))
+        self.assertIn('libfurry-1.2.3-macos-x86_64.update.tar.gz', names)
+        self.assertIn('libfurry-1.2.3-linux-x86_64.AppImage', names)
+        self.assertIn('libfurry_1.2.3_amd64.deb', names)
+        self.assertIn('libfurry-1.2.3-linux-x86_64.tar.gz', names)
+        self.assertIn('libfurry-1.2.3-linux-x86_64.update.tar.gz', names)
+        self.assertIn('libfurry-1.2.3-windows-x86_64-setup.exe', names)
+        self.assertIn('libfurry-1.2.3-windows-x86_64-portable.zip', names)
+        self.assertIn('libfurry-1.2.3-windows-x86_64.update.tar.gz', names)
+        self.assertIn('libfurry-1.2.3-android.apk', names)
+        self.assertIn('qt-update.json', names)
+        self.assertIn('qt-update.json.minisig', names)
+        self.assertIn('trust-public-key.txt', names)
+        self.assertEqual(len(names), 17)
 
 
 if __name__ == '__main__':

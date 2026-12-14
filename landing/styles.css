@@ -1,4 +1,4 @@
-/* Colors and window chrome follow app/src/styles.css. */
+/* Colors and window chrome follow desktop/app/src/theme.cpp. */
 :root {
   --text: #f1eeee;
   --muted: #8d878b;
@@ -175,7 +175,7 @@ a:hover {
   text-align: right;
 }
 
-/* Masonry: shortest column first, as in app/src/GalleryGrid.tsx. */
+/* Masonry: shortest column first, as in desktop/core/src/search_logic.cpp. */
 .masonry {
   position: absolute;
   inset: 48px 16px 0;

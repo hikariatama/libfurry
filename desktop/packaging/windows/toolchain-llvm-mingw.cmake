@@ -1,0 +1,16 @@
+# CMake toolchain for cross-building Windows x86_64 with llvm-mingw.
+# Reads LLVM_MINGW and QT_WIN from the environment.
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+if(NOT DEFINED ENV{LLVM_MINGW} OR NOT DEFINED ENV{QT_WIN})
+  message(FATAL_ERROR "set LLVM_MINGW and QT_WIN")
+endif()
+set(TC $ENV{LLVM_MINGW})
+set(CMAKE_C_COMPILER ${TC}/bin/x86_64-w64-mingw32-clang)
+set(CMAKE_CXX_COMPILER ${TC}/bin/x86_64-w64-mingw32-clang++)
+set(CMAKE_RC_COMPILER ${TC}/bin/x86_64-w64-mingw32-windres)
+set(CMAKE_FIND_ROOT_PATH ${TC}/x86_64-w64-mingw32 $ENV{QT_WIN})
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)

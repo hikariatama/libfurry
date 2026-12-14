@@ -1,4 +1,4 @@
-// Static masonry for the window on the page. Spacing follows app/src/gridLayout.ts.
+// Static masonry for the window on the page. Spacing follows desktop/core/src/search_logic.cpp.
 (() => {
   // Post ID and height / width of each image in media/posts/.
   const posts = [

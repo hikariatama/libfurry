@@ -1,8 +1,6 @@
-# Checks and builds libfurry on pull requests and pushes. On main (push or manual run) the "Draft release" job
-# creates the DRAFT release v<VERSION> from the macOS builds of this run, or replaces the assets and target commit
-# of that draft if it exists; title and notes of an existing draft stay as edited. Once that version is published,
-# main pushes only report a notice until VERSION changes. The workflow never publishes a release and never creates
-# a tag; publishing the draft (which creates the tag) stays manual. Steps: scripts/publish-draft.py.
+# Checks and builds libfurry for desktop (macOS, Linux, Windows via desktop/) and Android (android/).
+# On main (push or manual run) the "Draft release" job signs qt-update.json with LIBFURRY_UPDATER_PRIVATE_KEY
+# and creates or updates the DRAFT release v<VERSION>.
 name: CI
 
 on:
@@ -16,7 +14,6 @@ permissions:
 
 concurrency:
   group: release-${{ github.ref }}
-  # A main run is never cancelled halfway through a draft update; the next one waits and replaces it.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 defaults:
@@ -25,11 +22,9 @@ defaults:
 
 jobs:
   checks:
-    name: Checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    name: Checks · Qt6 Core & Offscreen GUI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Check out sources
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,36 +46,31 @@ jobs:
         run: python3 -m unittest discover -s scripts -p 'test_publish_draft.py'
       - name: Check release version
         run: |
-          version=$(cat VERSION)
+          version=$(tr -d '[:space:]' < VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "VERSION must be X.Y.Z" >&2; exit 1; }
-          package=$(python3 -c 'import json; print(json.load(open("app/package.json"))["version"])')
-          [[ "$package" == "$version" ]] || { echo "app/package.json version $package differs from VERSION $version" >&2; exit 1; }
-      - name: Set up Node.js 22
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-      - name: Install dependencies
-        working-directory: app
-        run: npm ci
-      - name: Audit runtime dependencies
-        working-directory: app
-        run: npm audit --omit=dev --audit-level=high
-      - name: Check types, lint and tests on Node.js 22
-        working-directory: app
-        run: npm run check
-      - name: Set up Node.js 24
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: 24
-      - name: Run tests on Node.js 24
-        working-directory: app
-        run: npm test
+      - name: Install Qt6 toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            build-essential cmake ninja-build zlib1g-dev \
+            qt6-base-dev qt6-multimedia-dev qt6-image-formats-plugins \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+      - name: Configure and build Qt6 core, app (QA) and unit tests
+        run: |
+          cmake -S desktop -B "$RUNNER_TEMP/build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DLIBFURRY_QA=ON \
+            -DLIBFURRY_CORE_TESTS=ON \
+            -DLIBFURRY_BENCHMARKS=ON
+          cmake --build "$RUNNER_TEMP/build" --parallel 2
+      - name: Run Qt6 core unit tests
+        run: "$RUNNER_TEMP/build/core/libfurry_core_tests"
+      - name: Run offscreen Qt6 GUI integration suite
+        run: python3 desktop/tests/test_gui_offscreen.py "$RUNNER_TEMP/build/app/libfurry"
       - name: Check source tree
         run: git diff --exit-code
 
-  build:
+  build-macos:
     name: Build · macOS ${{ matrix.arch }}
     needs: [checks]
     strategy:
@@ -89,47 +79,45 @@ jobs:
         include:
           - runner: macos-15
             arch: arm64
-            node_arch: arm64
           - runner: macos-15-intel
             arch: x86_64
-            node_arch: x64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
-      CSC_IDENTITY_AUTO_DISCOVERY: "false"
       BUILD_ARCH: ${{ matrix.arch }}
-      NODE_ARCH: ${{ matrix.node_arch }}
-    defaults:
-      run:
-        working-directory: app
+      LIBFURRY_BUILD_JOBS: "4"
     steps:
       - name: Check out sources
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-      - name: Verify runner architecture
-        run: test "$(node -p process.arch)" = "$NODE_ARCH"
-      - name: Install dependencies
-        run: npm ci
-      - name: Build application
-        run: npm run build
-      - name: Package DMG
-        run: npm exec -- electron-builder --mac dmg zip --"$NODE_ARCH" --publish never
-      - name: Name the release assets
+      - name: Install build tools and checksum-pinned Qt 6.11.3 & FFmpeg sources
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
-          version=$(cat ../VERSION)
-          out="$RUNNER_TEMP/assets"
-          mkdir -p "$out"
-          for ext in dmg zip; do
-            mv "release/libfurry-macos-$NODE_ARCH.$ext" "$out/libfurry-$version-macos-$BUILD_ARCH.$ext"
+          for tool in cmake ninja; do
+            command -v "$tool" >/dev/null 2>&1 || brew install "$tool"
           done
-          ls -l "$out"
+          if [[ "$BUILD_ARCH" == "x86_64" ]] && ! command -v nasm >/dev/null 2>&1; then
+            brew install nasm || true
+          fi
+          python3 desktop/packaging/ci/fetch_deps.py --dest "$RUNNER_TEMP/deps" qt-macos ffmpeg-sources
+          python3 -m venv "$RUNNER_TEMP/dmg-venv"
+          "$RUNNER_TEMP/dmg-venv/bin/python" -m pip install -q --disable-pip-version-check --only-binary :all: \
+            -r desktop/packaging/ci/requirements-macos.txt
+      - name: Build minimal FFmpeg 7.1.5 + dav1d for QtMultimedia
+        run: |
+          export PATH="$RUNNER_TEMP/dmg-venv/bin:$PATH"
+          bash desktop/packaging/ci/build_ffmpeg.sh "macos-${BUILD_ARCH}" \
+            "$RUNNER_TEMP/deps/ffmpeg-sources" "$RUNNER_TEMP/ffmpeg"
+      - name: Build and package macOS Retina DMG, ZIP & updater payload
+        run: |
+          export QT_ROOT="$RUNNER_TEMP/deps/qt-macos"
+          export FFMPEG_LIB_DIR="$RUNNER_TEMP/ffmpeg/lib"
+          export DMGBUILD_PYTHON="$RUNNER_TEMP/dmg-venv/bin/python"
+          bash desktop/packaging/macos/build.sh "$BUILD_ARCH" "$RUNNER_TEMP/build" "$RUNNER_TEMP/assets"
+          ls -lh "$RUNNER_TEMP/assets"
       - name: Check source tree
         run: git diff --exit-code
       - name: Upload distribution
@@ -142,9 +130,144 @@ jobs:
           compression-level: 0
           overwrite: true
 
+  build-linux:
+    name: Build · Linux x86_64
+    needs: [checks]
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+    timeout-minutes: 45
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      LIBFURRY_BUILD_JOBS: "4"
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Linux packaging toolchain and checksum-pinned Qt 6.11.3 & FFmpeg sources
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends \
+            build-essential ca-certificates cmake desktop-file-utils file \
+            libarchive-tools libasound2 libdbus-1-3 libegl1-mesa-dev \
+            libfontconfig1 libfreetype6 libgl1-mesa-dev libglib2.0-0 \
+            libpulse0 libwayland-cursor0 libwayland-egl1 libx11-xcb1 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-sync1 \
+            libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-dev \
+            libxkbcommon-x11-0 libxrandr2 meson nasm ninja-build patchelf \
+            pkg-config python3 squashfs-tools xz-utils zlib1g-dev
+          python3 desktop/packaging/ci/fetch_deps.py --dest "$RUNNER_TEMP/deps" qt-linux linux-deps ffmpeg-sources
+      - name: Build minimal FFmpeg 7.1.5 + dav1d for QtMultimedia
+        run: |
+          bash desktop/packaging/ci/build_ffmpeg.sh linux-x86_64 \
+            "$RUNNER_TEMP/deps/ffmpeg-sources" "$RUNNER_TEMP/ffmpeg"
+      - name: Build and package Linux AppImage, DEB, tar.gz & updater payload
+        run: |
+          export QT_ROOT="$RUNNER_TEMP/deps/qt-linux"
+          export LINUX_DEPS="$RUNNER_TEMP/deps/linux-deps"
+          export FFMPEG_LIB_DIR="$RUNNER_TEMP/ffmpeg/lib"
+          bash desktop/packaging/linux/build.sh "$RUNNER_TEMP/build" "$RUNNER_TEMP/assets"
+          ls -lh "$RUNNER_TEMP/assets"
+      - name: Upload distribution
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: libfurry-linux-x86_64
+          path: ${{ runner.temp }}/assets/*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          overwrite: true
+
+  build-windows:
+    name: Build · Windows x86_64
+    needs: [checks]
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+    timeout-minutes: 45
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      LIBFURRY_BUILD_JOBS: "4"
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Windows cross-toolchain and checksum-pinned Qt 6.11.3 & FFmpeg sources
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends \
+            build-essential ca-certificates cmake libarchive-tools libglib2.0-0 libzstd1 \
+            meson nasm ninja-build nsis pkg-config python3 xz-utils zip
+          python3 desktop/packaging/ci/fetch_deps.py --dest "$RUNNER_TEMP/deps" qt-linux qt-windows windows-deps ffmpeg-sources
+      - name: Build minimal FFmpeg 7.1.5 + dav1d for Windows QtMultimedia
+        run: |
+          export LLVM_MINGW="$RUNNER_TEMP/deps/llvm-mingw"
+          bash desktop/packaging/ci/build_ffmpeg.sh windows-x86_64 \
+            "$RUNNER_TEMP/deps/ffmpeg-sources" "$RUNNER_TEMP/ffmpeg" "$RUNNER_TEMP/deps/zlib"
+      - name: Cross-build and package Windows Setup EXE, portable ZIP & updater payload
+        run: |
+          export QT_HOST="$RUNNER_TEMP/deps/qt-linux"
+          export QT_WIN="$RUNNER_TEMP/deps/qt-windows"
+          export LLVM_MINGW="$RUNNER_TEMP/deps/llvm-mingw"
+          export ZLIB_DIR="$RUNNER_TEMP/deps/zlib"
+          export FFMPEG_BIN_DIR="$RUNNER_TEMP/ffmpeg/bin"
+          bash desktop/packaging/windows/build.sh "$RUNNER_TEMP/build" "$RUNNER_TEMP/assets"
+          ls -lh "$RUNNER_TEMP/assets"
+      - name: Upload distribution
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: libfurry-windows-x86_64
+          path: ${{ runner.temp }}/assets/*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          overwrite: true
+
+  build-android:
+    name: Build · Android APK
+    needs: [checks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install checksum-pinned Gradle 8.11.1
+        run: |
+          curl --fail --silent --show-error --location \
+            https://services.gradle.org/distributions/gradle-8.11.1-bin.zip \
+            --output "$RUNNER_TEMP/gradle.zip"
+          printf '%s  %s\n' \
+            f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6 \
+            "$RUNNER_TEMP/gradle.zip" | sha256sum --check -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+      - name: Run Android Kotlin unit tests and build release APK
+        run: |
+          export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          version=$(tr -d '[:space:]' < VERSION)
+          mkdir -p "$RUNNER_TEMP/assets"
+          (cd android && gradle --no-daemon --max-workers=2 testDebugUnitTest assembleRelease)
+          cp android/app/build/outputs/apk/release/app-release.apk \
+            "$RUNNER_TEMP/assets/libfurry-${version}-android.apk"
+          ls -lh "$RUNNER_TEMP/assets"
+      - name: Check source tree
+        run: git diff --exit-code
+      - name: Upload distribution
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: libfurry-android
+          path: ${{ runner.temp }}/assets/*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          overwrite: true
+
   release:
     name: Draft release
-    needs: [build]
+    needs: [build-macos, build-linux, build-windows, build-android]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -169,9 +292,34 @@ jobs:
         if: steps.find.outputs.action != 'none'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: libfurry-macos-*
+          pattern: libfurry-*
           path: artifacts
           merge-multiple: true
+      - name: Sign and verify qt-update.json feed
+        if: steps.find.outputs.action != 'none'
+        env:
+          LIBFURRY_UPDATER_PRIVATE_KEY: ${{ secrets.LIBFURRY_UPDATER_PRIVATE_KEY }}
+          LIBFURRY_UPDATER_KEY_PASSWORD: ${{ secrets.LIBFURRY_UPDATER_KEY_PASSWORD }}
+        run: |
+          [[ -n "$LIBFURRY_UPDATER_PRIVATE_KEY" ]] || { echo "secret LIBFURRY_UPDATER_PRIVATE_KEY is not set" >&2; exit 1; }
+          python3 -c "import cryptography" 2>/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends python3-cryptography; }
+          version=$(tr -d '[:space:]' < VERSION)
+          pubkey=$(python3 -c 'import re, pathlib; m = re.search(r"kPublicKey = \"(RW[A-Za-z0-9+/=]+)\"", pathlib.Path("desktop/core/src/update.cpp").read_text()); assert m; print(m.group(1))')
+          printf '%s\n' "$pubkey" > artifacts/trust-public-key.txt
+          key_dir=$(mktemp -d "$RUNNER_TEMP/key.XXXXXX")
+          trap 'rm -rf "$key_dir"' EXIT
+          (umask 077; printf '%s\n' "$LIBFURRY_UPDATER_PRIVATE_KEY" > "$key_dir/updater.key")
+          unset LIBFURRY_UPDATER_PRIVATE_KEY
+          prefix="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${version}/"
+          export LIBFURRY_EXPECT_PUBKEY="artifacts/trust-public-key.txt"
+          python3 desktop/packaging/sign_update.py manifest "$key_dir/updater.key" "$version" artifacts/qt-update.json \
+            "darwin-aarch64=tar.gz,${prefix}libfurry-${version}-macos-arm64.update.tar.gz,artifacts/libfurry-${version}-macos-arm64.update.tar.gz" \
+            "darwin-x86_64=tar.gz,${prefix}libfurry-${version}-macos-x86_64.update.tar.gz,artifacts/libfurry-${version}-macos-x86_64.update.tar.gz" \
+            "linux-x86_64=tar.gz,${prefix}libfurry-${version}-linux-x86_64.update.tar.gz,artifacts/libfurry-${version}-linux-x86_64.update.tar.gz" \
+            "linux-appimage-x86_64=appimage,${prefix}libfurry-${version}-linux-x86_64.AppImage,artifacts/libfurry-${version}-linux-x86_64.AppImage" \
+            "windows-x86_64=tar.gz,${prefix}libfurry-${version}-windows-x86_64.update.tar.gz,artifacts/libfurry-${version}-windows-x86_64.update.tar.gz"
+          python3 desktop/packaging/verify_feed.py artifacts/qt-update.json artifacts/trust-public-key.txt artifacts \
+            --url-prefix "$prefix" --require-platforms
       - name: Create the draft release
         id: create
         if: steps.find.outputs.action == 'create'
